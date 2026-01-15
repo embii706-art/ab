@@ -1,1 +1,15 @@
-/* Add styles here */
+body {
+    font-family: 'sans-serif';
+    margin: 0;
+    background-color: #f0f2f5;
+    color: var(--text-color);
+}
+
+main {
+    padding: 1rem;
+    padding-bottom: 70px; /* Space for bottom nav */
+}
+
+.hidden {
+    display: none;
+}

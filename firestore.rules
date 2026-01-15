@@ -1,0 +1,36 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if a user is an admin
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Users collection: only admins or the user themselves can write to their own document.
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin() || request.auth.uid == userId;
+    }
+
+    // Events collection: Admins have full access, members can only read.
+    match /events/{eventId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Community collection: Members can create posts, and can only update/delete their own posts. Admins can moderate.
+    match /community/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth.uid == request.resource.data.authorId;
+      allow update, delete: if isAdmin() || request.auth.uid == resource.data.authorId;
+    }
+
+    // Finance collection: Only admins can read and write.
+    match /finance/{transactionId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
